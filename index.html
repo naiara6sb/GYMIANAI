@@ -52,8 +52,9 @@ header.solid{background:rgba(11,10,9,.92);backdrop-filter:blur(10px);border-colo
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .brand img{height:34px;width:auto}
 .brand span{font:400 13px/1 var(--sans);letter-spacing:.34em}
-.links{display:flex;gap:28px;list-style:none;margin:0;padding:0}
-.links a{text-decoration:none;font:400 11.5px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.links{display:flex;gap:22px;list-style:none;margin:0;padding:0;white-space:nowrap}
+.links a{text-decoration:none;font:400 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.links a.alumnas-open{color:var(--gold2)}
 .links a:hover{color:var(--ivory)}
 .nav .btn{padding:13px 18px;font-size:11px}
 .menu-btn{display:none;background:none;border:1px solid var(--line2);color:var(--ivory);font:400 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;padding:12px 14px}
@@ -270,7 +271,7 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px}
 .place li::before{content:"✦";position:absolute;left:0;top:10px;color:var(--gold);font-size:10px}
 .place .season{font:400 11px/1.5 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold2)}
 /* Responsive */
-@media (max-width:1060px){
+@media (max-width:1240px){
   .links{display:none}
   .menu-btn{display:inline-block}
   header.open .links{display:flex;position:absolute;top:72px;left:0;right:0;flex-direction:column;gap:0;background:rgba(11,10,9,.98);border-bottom:1px solid var(--line);padding:8px var(--pad) 20px}
@@ -314,6 +315,7 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px}
       <li><a href="#retiros">Retiros</a></li>
       <li><a href="#naiara">Sobre mí</a></li>
       <li><a href="https://www.youtube.com/@GYMIANAI" target="_blank" rel="noopener">YouTube</a></li>
+      <li><a href="#alumnas" class="alumnas-open">Acceso privado máster</a></li>
     </ul>
     <a class="btn" href="#plaza">Reservar mi plaza</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="links" id="menuBtn">Menú</button>
@@ -778,7 +780,7 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px}
     var ENC='LU84egqr54vZpl16aXhW/IvbCmPYcXbw0xTAsFNP+oUsDXt6Lue51Muha0xpVznEiw==', dlg=document.getElementById('alumnasDlg'), f=document.getElementById('alumnasForm'),
         pw=document.getElementById('alumnasPw'), err=document.getElementById('alumnasErr');
     function open(e){ if(e)e.preventDefault(); err.textContent=''; pw.value=''; if(dlg.showModal)dlg.showModal(); else dlg.setAttribute('open',''); pw.focus(); }
-    document.getElementById('alumnasBtn').addEventListener('click',open);
+    document.querySelectorAll('#alumnasBtn,.alumnas-open').forEach(function(a){ a.addEventListener('click',function(e){ open(e); header.classList.remove('open'); menuBtn.setAttribute('aria-expanded',false); }); });
     document.getElementById('alumnasX').addEventListener('click',function(){ dlg.close(); });
     if(location.hash==='#alumnas') open();
     f.addEventListener('submit',function(e){
