@@ -222,6 +222,14 @@ details p{color:var(--mute);margin:0 0 24px;max-width:66ch}
 .book .meta{font:400 11px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
 .book .btn{align-self:flex-start;margin-top:auto}
 
+.alumnas-dlg{border:1px solid var(--line2);background:var(--card);color:var(--ivory);padding:34px 28px;max-width:380px;width:calc(100% - 40px);text-align:center}
+.alumnas-dlg::backdrop{background:rgba(0,0,0,.72)}
+.alumnas-dlg h3{font-size:34px;margin:0 0 8px}
+.alumnas-dlg p{color:var(--mute);font-size:14.5px}
+.alumnas-dlg input{width:100%;font:400 16px var(--sans);padding:14px 16px;margin:6px 0 10px;background:var(--bg);color:var(--ivory);border:1px solid var(--line2);text-align:center;letter-spacing:.08em}
+.alumnas-dlg input:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.alumnas-dlg .err{color:var(--rose);font-size:13.5px;min-height:20px;margin:0 0 8px}
+.alumnas-dlg .x{background:none;border:0;color:var(--dim);font:400 13px var(--sans);letter-spacing:.2em;text-transform:uppercase;margin-top:14px;cursor:pointer;padding:10px}
 /* Final + footer */
 .final{position:relative;padding:clamp(110px,14vw,190px) 0;overflow:hidden;text-align:center}
 .final img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -737,11 +745,24 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px}
         <li><a href="#clases">Reservar clase privada</a></li>
         <li><a href="https://tally.so/r/o9MazV" target="_blank" rel="noopener">Solicitar plaza en un retiro</a></li>
         <li><a href="#plaza">Método GYMIANAI</a></li>
+        <li><a href="#alumnas" id="alumnasBtn">Área alumnas</a></li>
       </ul></div>
     </div>
     <div class="legal"><span>© 2026 GYMIANAI by Naiara Saiz</span><span>Los programas y cursos son de desarrollo personal y no sustituyen la atención psicológica ni médica.</span></div>
   </div>
 </footer>
+<dialog class="alumnas-dlg" id="alumnasDlg" aria-labelledby="alumnasTit">
+  <form id="alumnasForm" method="dialog">
+    <p class="k" style="margin-bottom:10px">Método GYMIANAI</p>
+    <h3 id="alumnasTit">Área <i>alumnas</i></h3>
+    <p>Escribe la contraseña que te di al entrar al máster para abrir tu calendario.</p>
+    <input id="alumnasPw" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña">
+    <p class="err" id="alumnasErr" role="alert"></p>
+    <button class="btn" type="submit" style="width:100%">Entrar</button>
+    <button class="x" type="button" id="alumnasX">Cerrar</button>
+  </form>
+</dialog>
+
 
 <script>
 (function(){
@@ -750,6 +771,28 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px}
   window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
   menuBtn.addEventListener('click', function(){ var o=header.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); });
   document.querySelectorAll('.links a').forEach(function(a){ a.addEventListener('click', function(){ header.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); }); });
+
+
+  // Área alumnas: el enlace al calendario solo se descifra con la contraseña
+  (function(){
+    var ENC='LU84egqr54vZpl16aXhW/IvbCmPYcXbw0xTAsFNP+oUsDXt6Lue51Muha0xpVznEiw==', dlg=document.getElementById('alumnasDlg'), f=document.getElementById('alumnasForm'),
+        pw=document.getElementById('alumnasPw'), err=document.getElementById('alumnasErr');
+    function open(e){ if(e)e.preventDefault(); err.textContent=''; pw.value=''; if(dlg.showModal)dlg.showModal(); else dlg.setAttribute('open',''); pw.focus(); }
+    document.getElementById('alumnasBtn').addEventListener('click',open);
+    document.getElementById('alumnasX').addEventListener('click',function(){ dlg.close(); });
+    if(location.hash==='#alumnas') open();
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var v=pw.value.trim().toUpperCase().replace(/\s+/g,'');
+      if(!v){ err.textContent='Escribe la contraseña.'; return; }
+      crypto.subtle.digest('SHA-256',new TextEncoder().encode('gymianai|'+v)).then(function(h){
+        var k=new Uint8Array(h), c=atob(ENC), out='';
+        for(var i=0;i<c.length;i++) out+=String.fromCharCode(c.charCodeAt(i)^k[i%32]);
+        if(out.indexOf('https://claude.ai/')===0){ location.href=out; }
+        else { err.textContent='Contraseña incorrecta. Revisa el mensaje de bienvenida o escríbeme a info@gymianai.com.'; }
+      }).catch(function(){ err.textContent='No se ha podido comprobar. Inténtalo de nuevo.'; });
+    });
+  })();
 
   // Configurador de clases privadas
   var LOC={cc:['Cap Cana · Punta Cana','Temporada: julio – agosto · noviembre – enero','img/villa-pool.jpg'],cr:['Manuel Antonio · Costa Rica','Temporada: febrero – abril','img/hero-villa-ocean.jpg']};
